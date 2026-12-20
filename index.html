@@ -118,6 +118,7 @@ header .btn{min-height:42px;padding:0 20px}
 <div class="faixa" aria-hidden="true"><div id="faixa"></div></div>
 
 <style>
+.dica{overflow:hidden}
 .dica .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
 .dica .lbl{display:inline-block;background:var(--tomate);color:#fff;font-weight:700;font-size:14px;padding:4px 14px;border-radius:99px;margin-bottom:18px}
 .dica h2{color:var(--verde2);margin-bottom:18px}
@@ -136,7 +137,7 @@ header .btn{min-height:42px;padding:0 20px}
 </section>
 
 <style>
-#loja{padding-top:40px}
+#loja{padding-top:40px;overflow:hidden}
 #loja .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:center}
 .foto{position:relative}
 .foto::before{content:"";position:absolute;inset:-18px 24px 24px -18px;background:var(--tomate);border-radius:28px 120px 28px 28px}
@@ -181,7 +182,7 @@ header .btn{min-height:42px;padding:0 20px}
 
 <style>
 .ig .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:28px}
-.ig h2{font-size:clamp(26px,3.4vw,40px);color:var(--verde2)}
+.ig h2{font-size:clamp(22px,3.4vw,40px);color:var(--verde2);overflow-wrap:anywhere}
 .ig .top a{font-weight:700;color:var(--tomate);text-decoration:none}
 .fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;display:block}
