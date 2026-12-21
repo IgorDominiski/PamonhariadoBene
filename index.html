@@ -65,7 +65,7 @@ header .btn{min-height:42px;padding:0 20px}
 </style>
 <section id="inicio">
   <div class="stage" id="stage">
-    <video id="vd" src="video/pamonha.mp4" poster="img/poster.jpg" muted playsinline preload="auto" aria-label="Pamonha amarrada na palha se abrindo"></video>
+    <video id="vd" poster="img/poster.jpg" muted playsinline preload="none" aria-label="Pamonha amarrada na palha se abrindo"></video>
     <button class="pular" id="pular">Pular</button>
     <div class="amarelo">
       
@@ -233,21 +233,23 @@ let estado='parado';
 function enquadra(){const W=stage.clientWidth,H=stage.clientHeight,c=Math.max(1,H/(W*9/16));vd.style.transform=`scale(${W/H>=1.2?c:Math.min(c,1.85)})`}
 const cab=()=>head.classList.toggle('solid',estado=='fim'||hero.getBoundingClientRect().bottom<70);
 function fim(){if(estado=='fim')return;estado='fim';stage.classList.remove('tocando');stage.classList.add('fim');vd.pause();cab()}
-function abrir(){if(estado!='parado')return;estado='tocando';stage.classList.add('tocando');const p=vd.play();if(p)p.catch(fim)}
+let inicio=0;
+function carregar(){if(estado!='parado')return;estado='carregando';stage.classList.add('tocando');const ctl=new AbortController(),t=setTimeout(()=>{ctl.abort();fim()},8000);fetch('video/pamonha.mp4',{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{clearTimeout(t);if(estado!='carregando')return;vd.addEventListener('canplaythrough',abrir,{once:true});vd.src=URL.createObjectURL(b);vd.load()}).catch(()=>{clearTimeout(t);fim()})}
+function abrir(){if(estado!='carregando')return;estado='tocando';inicio=performance.now();const p=vd.play();if(p)p.catch(fim)}
 vd.addEventListener('ended',fim);vd.addEventListener('error',fim);
 vd.addEventListener('timeupdate',()=>{if(estado=='tocando'&&vd.duration&&vd.currentTime>vd.duration-.9){stage.classList.add('fim');head.classList.add('solid')}});
 document.getElementById('pular').onclick=fim;
-let rodou=0;addEventListener('wheel',e=>{if(estado=='tocando'&&e.deltaY>0&&(rodou+=e.deltaY)>60)fim()},{passive:true});
+let rodou=0;addEventListener('wheel',e=>{if(estado=='tocando'&&performance.now()-inicio>700&&e.deltaY>0&&(rodou+=e.deltaY)>120)fim()},{passive:true});
 let y0=0;addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{if(estado=='tocando'&&y0-e.touches[0].clientY>8)fim()},{passive:true});
+addEventListener('touchmove',e=>{if((estado=='tocando'||estado=='carregando')&&y0-e.touches[0].clientY>8)fim()},{passive:true});
 addEventListener('keydown',e=>{if(estado=='tocando'&&['ArrowDown','PageDown',' ','End'].includes(e.key))fim()});
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const alvo=document.querySelector(a.getAttribute('href'));if(!alvo)return;e.preventDefault();if(estado!='fim')fim();alvo.scrollIntoView({behavior:'smooth'})}));
 addEventListener('scroll',cab,{passive:true});addEventListener('resize',enquadra);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const ancora=location.hash.length>1&&document.querySelector(location.hash);
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||ancora){fim();ancora&&ancora.scrollIntoView()}else{scrollTo(0,0);abrir();setTimeout(()=>{if(estado=='tocando'&&vd.currentTime<.1)fim()},9000)}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||ancora){fim();ancora&&ancora.scrollIntoView()}else{scrollTo(0,0);carregar()}
 enquadra();cab();
-window.__pam={abrir,fim};
+window.__pam={abrir:carregar,fim};
 }
 </script>
 </body>
