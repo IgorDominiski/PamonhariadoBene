@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/favicon.png">
+<link rel="preload" href="video/pamonha.mp4" as="fetch" crossorigin="anonymous">
 <title>Pamonharia do Benê (loja)</title>
 <meta name="claude:search" content="Site de uma pamonharia goiana no Guarujá com visual acolhedor de restaurante: vídeo de abertura com a pamonha abrindo na palha, carrossel de sabores que passa para o lado, faixa de sabores correndo, dica da casa, loja no terminal do ferry boat, delivery pelo WhatsApp e Instagram. Fundo creme, verde folha e amarelo milho, títulos em serifa arredondada e ilustrações de milho.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.2/full.css">
@@ -132,7 +133,7 @@ header .btn{min-height:42px;padding:0 20px}
 <section class="dica">
   <div class="wrap">
     <div><span class="lbl">Fica a dica</span><h2>Tradicional com creme de leite.</h2><p>A combinação que o Benê recomenda e que vem conquistando os paulistas. Peça a tradicional e acompanhe com creme de leite.</p></div>
-    <div class="prato"><img src="img/creme.jpg" alt="Pamonha tradicional com creme de leite"><img class="ilu" src="img/milho-desenho.svg" alt=""></div>
+    <div class="prato"><img loading="lazy" src="img/creme.jpg" alt="Pamonha tradicional com creme de leite"><img class="ilu" src="img/milho-desenho.svg" alt=""></div>
   </div>
 </section>
 
@@ -151,7 +152,7 @@ header .btn{min-height:42px;padding:0 20px}
 </style>
 <section id="loja">
   <div class="wrap">
-    <div class="foto"><img src="img/fachada-full.jpg" alt="Fachada da Pamonharia do Benê no Terminal do Ferry Boat"></div>
+    <div class="foto"><img loading="lazy" src="img/fachada-full.jpg" alt="Fachada da Pamonharia do Benê no Terminal do Ferry Boat"></div>
     <div>
       <h2>Passa aqui na travessia.</h2>
       <p>Nossa loja fica dentro do Terminal do Ferry Boat, na travessia Guarujá–Santos.</p>
@@ -220,7 +221,7 @@ const P=[
  ['Chocolate','Recheada com chocolate.','aberta','Doce',1]
 ];
 const tr=document.getElementById('trilho');
-tr.innerHTML=P.map(([n,d,f,c,il])=>`<article class="card"><div class="ft" style="background-image:url(img/${f}.jpg)" role="img" aria-label="Pamonha ${n}"><span class="tag">${c}</span>${il?'<small>Foto ilustrativa</small>':''}</div><h3>${n}</h3><p>${d}</p><a class="btn" href="${wa('Olá! Quero pedir uma pamonha de '+n+'.')}" target="_blank" rel="noopener">Pedir</a></article>`).join('');
+tr.innerHTML=P.map(([n,d,f,c,il])=>`<article class="card"><div class="ft" data-bg="img/${f}.jpg" role="img" aria-label="Pamonha ${n}"><span class="tag">${c}</span>${il?'<small>Foto ilustrativa</small>':''}</div><h3>${n}</h3><p>${d}</p><a class="btn" href="${wa('Olá! Quero pedir uma pamonha de '+n+'.')}" target="_blank" rel="noopener">Pedir</a></article>`).join('');
 const passo=d=>tr.scrollBy({left:d*(tr.firstElementChild.clientWidth+20),behavior:'smooth'});
 document.getElementById('ant').onclick=()=>passo(-1);document.getElementById('prox').onclick=()=>passo(1);
 tr.addEventListener('keydown',e=>{if(e.key=='ArrowRight')passo(1);if(e.key=='ArrowLeft')passo(-1)});
@@ -232,9 +233,11 @@ const hero=document.getElementById('inicio'),stage=document.getElementById('stag
 let estado='parado';
 function enquadra(){const W=stage.clientWidth,H=stage.clientHeight,c=Math.max(1,H/(W*9/16));vd.style.transform=`scale(${W/H>=1.2?c:Math.min(c,1.85)})`}
 const cab=()=>head.classList.toggle('solid',estado=='fim'||hero.getBoundingClientRect().bottom<70);
-function fim(){if(estado=='fim')return;estado='fim';stage.classList.remove('tocando');stage.classList.add('fim');vd.pause();cab()}
-let inicio=0;
-function carregar(){if(estado!='parado')return;estado='carregando';stage.classList.add('tocando');const ctl=new AbortController(),t=setTimeout(()=>{ctl.abort();fim()},8000);fetch('video/pamonha.mp4',{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{clearTimeout(t);if(estado!='carregando')return;vd.addEventListener('canplaythrough',abrir,{once:true});vd.src=URL.createObjectURL(b);vd.load()}).catch(()=>{clearTimeout(t);fim()})}
+function fim(){fotos();if(estado=='fim')return;estado='fim';stage.classList.remove('tocando');stage.classList.add('fim');vd.pause();cab()}
+let inicio=0,fotosOk=0;
+const fotos=()=>{if(fotosOk++)return;document.querySelectorAll('[data-bg]').forEach(d=>d.style.backgroundImage=`url(${d.dataset.bg})`)};
+setTimeout(fotos,2500);
+function carregar(){if(estado!='parado')return;estado='carregando';stage.classList.add('tocando');const ctl=new AbortController(),t=setTimeout(()=>{ctl.abort();fim()},8000);fetch('video/pamonha.mp4',{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{clearTimeout(t);fotos();if(estado!='carregando')return;vd.preload='auto';vd.addEventListener('canplay',abrir,{once:true});vd.src=URL.createObjectURL(b);vd.load()}).catch(()=>{clearTimeout(t);fim()})}
 function abrir(){if(estado!='carregando')return;estado='tocando';inicio=performance.now();const p=vd.play();if(p)p.catch(fim)}
 vd.addEventListener('ended',fim);vd.addEventListener('error',fim);
 vd.addEventListener('timeupdate',()=>{if(estado=='tocando'&&vd.duration&&vd.currentTime>vd.duration-.9){stage.classList.add('fim');head.classList.add('solid')}});
